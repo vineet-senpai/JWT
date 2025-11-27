@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Index Page</title>
+</head>
+<body>
+    <h1>All Entry</h1>
+    <% for(entry of entries){
+        <div class="entry">
+            <h3>Name :<%= user.username %> </h3>
+            <h3>Name :<%= user.password %> </h3>
+            <h3>Email :<%= user.email %> </h3>
+            <h3>Phone No :<%= user.phone %> </h3>
+        </div>
+        <br>
+    } %>
+</body>
+</html>
