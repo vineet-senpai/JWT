@@ -7,14 +7,33 @@
 </head>
 <body>
     <h1>All Entry</h1>
-    <% for(entry of entries){
-        <div class="entry">
-            <h3>Name :<%= user.username %> </h3>
-            <h3>Name :<%= user.password %> </h3>
-            <h3>Email :<%= user.email %> </h3>
-            <h3>Phone No :<%= user.phone %> </h3>
-        </div>
-        <br>
-    } %>
+    <div id="records">Loading......</div>
 </body>
+<script>
+    async function showRecords(){
+        const token=localStorage.getItem('token');
+        if(!token){
+            window.location.href='/login';
+            return;
+        }
+        const res=await fetch('/records',{
+            method:"GET",
+            headers:{
+                "Content-Type":"application/json",
+                "authorization":"Bearer "+token
+            }
+        })
+        if(res.status==401){
+            localStorage.removeItem('token');
+            window.location.href='/login'
+            return;
+        }
+        const data=await res.json();
+        for(record of data.records){
+            const mainDiv=document.getElementById('records')
+            const entry=document.createElement('div').innerText=JSON.stringify(record);
+            mainDiv.appendChild(entry)
+        }
+    }
+</script>
 </html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Profile</title>
+</head>
+<body>
+    <div id="result"></div>
+</body>
+<script>
+    async function loadProfile(){
+        const token=localStorage.getItem('token');
+        if(!token){
+            window.location.href='/login';
+            return;
+        }
+        const res=await fetch('/profile',{
+            method:"GET",
+            headers:{
+                "Content-Type":"application/json",
+                "authorization":"Bearer "+token
+            }
+        })
+        if(res.status==401){
+            localStorage.removeItem('token');
+            window.location.href='/login'
+            return;
+        }
+        const data=await res.json();
+        document.getElementById('result').innerText=JSON.stringify(data.profile);
+    }
+    loadProfile();
+</script>
+</html>

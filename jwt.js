@@ -5,9 +5,9 @@ const jwtAuthMiddleware=async(req,res,next)=>{
     const authorization=req.headers.authorization;
     
     // Passing messages as queries
-    if(!authorization) return res.redirect('/login?message=Authorization not found');;
+    if(!authorization) return res.status(401).json({error:'Authorization denied'});
     const token=authorization.split(' ')[1];
-    if(!token) return res.redirect('/login?message=Token not found');;
+    if(!token) return res.status(401).json({error:'Token not found'});
 
     //Decoding token
     try{
@@ -15,12 +15,12 @@ const jwtAuthMiddleware=async(req,res,next)=>{
         req.user=decoded;
         next();
     }catch(err){
-        res.status(401).json({error:'Token verification unsuccessful'})
+        res.status(403).json({error:'Invalid Token/Expired Token'});
     }
 }
 
-const generateToken=async(payload)=>{
-    token = await jwt.sign(payload,process.env.JWT_SECRET,{expiresIn:600});
+const generateToken=(payload)=>{
+    return jwt.sign(payload,process.env.JWT_SECRET,{expiresIn:600});
 }
 
 module.exports={jwtAuthMiddleware,generateToken};

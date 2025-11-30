@@ -2,7 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const app= express();
 const path = require('path');
-const port = process.env.PORT || 8080;
+const port = process.env.PORT || 3000;
 const mongoose=require('mongoose');
 const {Login,adminLogin}=require('./models/logins.js');
 const {jwtAuthMiddleware,generateToken}=require('./jwt.js');
@@ -10,6 +10,7 @@ const {jwtAuthMiddleware,generateToken}=require('./jwt.js');
 app.set('views',path.join(__dirname,'views'));
 app.set('view engine','ejs');
 app.use(express.urlencoded({extended:true}));
+app.use(express.json());
 
 async function connectDB(){
     await mongoose.connect(process.env.MONGO_LOCAL_URL);
@@ -34,14 +35,26 @@ app.get('/signup/admin',(req,res)=>{
 })
 
 app.get('/records',jwtAuthMiddleware,async(req,res)=>{
-    const {role}=req.user.role;
-    console.log(`records verified ${role}`);
-    res.render('records.ejs');
+    const role=req.user.role;
+    if(role=='admin'){
+        const records=await Login.find({});
+        res.status(200).json({records});
+    }
 })
 
-app.get('/profile',jwtAuthMiddleware,async(req,res)=>{
-    res.render('profile.ejs');
-})
+// app.get('/profile',jwtAuthMiddleware,async(req,res)=>{
+//     const {id,role}=req.user;
+//     if(role){
+//         const profile=await Login.findById(id);
+//         res.status(200).json({profile});
+//     }
+// })
+
+app.get('/profile', jwtAuthMiddleware, async (req, res) => {
+    const { id } = req.user;
+    const profile = await Login.findById(id);
+    return res.status(200).json({ profile });
+});
 
 // POST REQUESTS
 app.post('/signup',async(req,res)=>{
@@ -53,8 +66,8 @@ app.post('/signup',async(req,res)=>{
             id:user.id,
             username:user.username
         }
-        const token=await generateToken(payload);
-        res.status(200).json({response:user,token:token});
+        const token=generateToken(payload);
+        res.status(200).json({user:user,token:token});
     }catch(err){
         res.status(500).json({error:err.message});
     }
@@ -66,7 +79,7 @@ app.post('/login',async(req,res)=>{
         const user=await Login.findOne({username})
         if(!user) return res.status(401).json({error:"Username not found"});
         const matchPassword=user.compare(password);
-        if(!matchPassword) return res.status(401).json({error:"Password doesn't not found"});
+        if(!matchPassword) return res.status(401).json({error:"Password doesn't match"});
         const payload={
             role:'user',
             id:user.id,
@@ -85,12 +98,12 @@ app.post('/login/admin',async(req,res)=>{
     try{
         const admin=await adminLogin.findOne({username});
         if(!admin) return res.status(401).json({error:"Username not found"});
-        const matchPassword=user.compare(password);
-        if(!matchPassword) return res.status(401).json({error:"Password doesn't not found"});
+        const matchPassword=admin.compare(password);
+        if(!matchPassword) return res.status(401).json({error:"Password doesn't match"});
         const payload={
             role:'admin',
-            id:user.id,
-            username:user.username
+            id:admin.id,
+            username:admin.username
         }
         const token=await generateToken(payload);
         res.status(200).json({admin:admin,token:token});

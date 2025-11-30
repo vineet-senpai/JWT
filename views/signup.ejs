@@ -9,7 +9,7 @@
 </head>
 <body>
     <h1>SignUp</h1>
-    <form action="/signup" method="post">
+    <form id="signupForm">
         <div id="user">
             <label for="username">Username</label>
             <input name="username" id="username" type="text">
@@ -28,5 +28,30 @@
         </div>
         <button type="submit">Submit</button>
     </form>
+    <script>
+        document.getElementById('signupForm').addEventListener('submit',async(e)=>{
+            e.preventDefault();
+            const user={
+                username:document.getElementById('username').value,
+                password:document.getElementById('password').value,
+                email:document.getElementById('email').value,
+                phone:document.getElementById('phone').value
+            }
+
+            const res=await fetch('/signup',{
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify(user)
+            })
+
+            data=await res.json();
+            if(data.token){
+                localStorage.setItem('token',data.token);
+                window.location.href='/profile';
+            }else{throw new Error('Token missing in response')};
+        })
+    </script>
 </body>
 </html>
